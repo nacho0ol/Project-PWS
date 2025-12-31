@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Achievr - Login</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        background: #f0f2f5;
+      }
+      .box {
+        background: white;
+        padding: 30px;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        width: 300px;
+      }
+      input {
+        width: 100%;
+        padding: 10px;
+        margin: 10px 0;
+        box-sizing: border-box;
+      }
+      button {
+        width: 100%;
+        padding: 10px;
+        background: #007bff;
+        color: white;
+        border: none;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #0056b3;
+      }
+      .switch {
+        text-align: center;
+        margin-top: 10px;
+        font-size: 12px;
+        cursor: pointer;
+        color: blue;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="box">
+      <h2 id="title">Login</h2>
+      <input
+        type="text"
+        id="fullname"
+        placeholder="Nama Lengkap"
+        style="display: none"
+      />
+      <input type="email" id="email" placeholder="Email" />
+      <input type="password" id="password" placeholder="Password" />
+      <button onclick="authAction()" id="btnAction">Masuk</button>
+      <div class="switch" onclick="switchMode()" id="switchText">
+        Belum punya akun? Daftar
+      </div>
+    </div>
+
+    <script>
+      let isLogin = true;
+
+      function switchMode() {
+        isLogin = !isLogin;
+        document.getElementById("title").innerText = isLogin
+          ? "Login"
+          : "Register";
+        document.getElementById("btnAction").innerText = isLogin
+          ? "Masuk"
+          : "Daftar";
+        document.getElementById("switchText").innerText = isLogin
+          ? "Belum punya akun? Daftar"
+          : "Sudah punya akun? Login";
+
+        document.getElementById("fullname").style.display = isLogin
+          ? "none"
+          : "block";
+      }
+
+      async function authAction() {
+        const email = document.getElementById("email").value;
+        const password = document.getElementById("password").value;
+        const name = document.getElementById("fullname").value;
+        const endpoint = isLogin ? "/login" : "/register";
+
+        const body = { email, password, name };
+
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+
+        const data = await res.json();
+
+        if (res.ok) {
+          if (isLogin) {
+            localStorage.setItem("apiKey", data.api_key);
+            // Redirect sesuai role
+            if (data.role === "admin") {
+              window.location.href = "/admin.html";
+            } else {
+              window.location.href = "/dashboard.html";
+            }
+          } else {
+            alert("Register sukses! Silahkan login.");
+            switchMode();
+          }
+        } else {
+          alert(data.error);
+        }
+      }
+    </script>
+  </body>
+</html>

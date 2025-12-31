@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Creator Studio</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* --- GLOBAL STYLE (Dark Gradient) --- */
+      body {
+        font-family: "Inter", sans-serif;
+        margin: 0;
+        padding: 40px;
+        background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+        min-height: 100vh;
+        color: white;
+        display: flex;
+        justify-content: center;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 900px;
+      }
+
+      /* --- HEADER --- */
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 40px;
+      }
+      h1 {
+        font-weight: 800;
+        font-size: 2rem;
+        background: linear-gradient(to right, #00c6ff, #0072ff);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin: 0;
+      }
+
+      /* --- GLASS CARD STYLE --- */
+      .glass-card {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 16px;
+        padding: 30px;
+        margin-bottom: 30px;
+        box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+      }
+
+      h3 {
+        margin-top: 0;
+        color: #a4b0be;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-size: 0.9rem;
+      }
+
+      /* --- ELEMENTS --- */
+      code {
+        background: rgba(0, 0, 0, 0.3);
+        padding: 15px;
+        border-radius: 8px;
+        color: #00ff88;
+        font-family: "Courier New", monospace;
+        display: block;
+        margin: 15px 0;
+        border: 1px dashed #00ff88;
+        word-break: break-all;
+      }
+
+      .input-group {
+        margin-bottom: 15px;
+      }
+      label {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 0.9rem;
+        color: #ccc;
+      }
+
+      input[type="text"] {
+        width: 100%;
+        padding: 12px;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: white;
+        border-radius: 8px;
+        box-sizing: border-box; /* Biar padding gak bikin lebar */
+      }
+      input[type="text"]:focus {
+        outline: none;
+        border-color: #00c6ff;
+      }
+
+      input[type="file"] {
+        background: rgba(255, 255, 255, 0.05);
+        padding: 10px;
+        border-radius: 8px;
+        width: 100%;
+        box-sizing: border-box;
+      }
+
+      /* --- BUTTONS --- */
+      .btn {
+        padding: 12px 24px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: transform 0.2s;
+      }
+      .btn:hover {
+        transform: translateY(-2px);
+      }
+
+      .btn-primary {
+        background: linear-gradient(to right, #00c6ff, #0072ff);
+        color: white;
+        width: 100%;
+      }
+
+      .btn-logout {
+        background: rgba(255, 50, 50, 0.2);
+        color: #ff6b6b;
+        border: 1px solid rgba(255, 50, 50, 0.3);
+      }
+      .btn-logout:hover {
+        background: rgba(255, 50, 50, 0.4);
+      }
+
+      /* --- RESULT AREA --- */
+      #resultArea img {
+        margin-top: 20px;
+        width: 100%;
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>✨ Creator Studio</h1>
+        <button onclick="logout()" class="btn btn-logout">Sign Out</button>
+      </div>
+
+      <div class="glass-card">
+        <h3>Your Secret Key</h3>
+        <p>Gunakan key ini di aplikasi kamu:</p>
+        <code id="displayKey">Loading...</code>
+        <div
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+          "
+        >
+          <span>Usage Limit</span>
+          <span
+            ><strong id="usageCount" style="color: #00c6ff; font-size: 1.2rem"
+              >0</strong
+            >
+            Hits</span
+          >
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <h3>🎨 Design Playground</h3>
+
+        <div class="input-group">
+          <label>Recipient Name</label>
+          <input
+            type="text"
+            id="achName"
+            placeholder="Nama di sertifikat (ex: Budi Gaming)"
+          />
+        </div>
+
+        <div class="input-group">
+          <label>Achievement Title</label>
+          <input
+            type="text"
+            id="achText"
+            placeholder="Pencapaian (ex: Top Global Layla)"
+          />
+        </div>
+
+        <div class="input-group">
+          <label>Upload Avatar (Optional)</label>
+          <input type="file" id="achPhoto" accept="image/*" />
+        </div>
+
+        <button onclick="testApi()" class="btn btn-primary">
+          ✨ Generate Certificate
+        </button>
+
+        <div id="resultArea"></div>
+      </div>
+    </div>
+
+    <script>
+      const apiKey = localStorage.getItem("apiKey");
+      if (!apiKey) window.location.href = "/";
+
+      document.getElementById("displayKey").innerText = apiKey;
+
+      // Ambil data user (termasuk role & name kalau mau)
+      // Disini kita update stats aja
+      async function updateStats() {
+        const res = await fetch(`/api/stats?key=${apiKey}`);
+        const data = await res.json();
+        document.getElementById("usageCount").innerText = data.usage;
+      }
+      updateStats();
+
+      async function testApi() {
+        const name = document.getElementById("achName").value;
+        const text = document.getElementById("achText").value;
+        const photoInput = document.getElementById("achPhoto");
+        const file = photoInput.files[0];
+
+        if (!name || !text) {
+          alert("Nama & Achievement wajib diisi!");
+          return;
+        }
+
+        const formData = new FormData();
+        formData.append("key", apiKey);
+        formData.append("name", name); // Kirim parameter nama
+        formData.append("text", text);
+        if (file) {
+          formData.append("image", file);
+        }
+
+        document.getElementById("resultArea").innerHTML =
+          '<p style="text-align:center; color:#ccc;">Creating Magic...</p>';
+
+        try {
+          const response = await fetch("/api/generate-achievement", {
+            method: "POST",
+            body: formData,
+          });
+
+          if (!response.ok) throw new Error("Gagal generate");
+
+          const blob = await response.blob();
+          const imageUrl = URL.createObjectURL(blob);
+
+          document.getElementById("resultArea").innerHTML = `
+                    <img src="${imageUrl}" />
+                    <p style="text-align:center; margin-top:10px; font-size:0.8rem; color:#888;">Klik kanan gambar > Save As untuk menyimpan</p>
+                `;
+
+          updateStats();
+        } catch (error) {
+          alert("Error: " + error.message);
+        }
+      }
+
+      function logout() {
+        localStorage.clear();
+        window.location.href = "/";
+      }
+    </script>
+  </body>
+</html>

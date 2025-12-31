@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Admin Dashboard</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        padding: 40px;
+        background: #1a1a2e;
+        color: white;
+      }
+      .container {
+        max-width: 1000px;
+        margin: 0 auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+        background: #16213e;
+      }
+      th,
+      td {
+        padding: 15px;
+        text-align: left;
+        border-bottom: 1px solid #0f3460;
+      }
+      th {
+        background-color: #e94560;
+        color: white;
+      }
+      tr:hover {
+        background-color: #1f4068;
+      }
+      .badge {
+        padding: 5px 10px;
+        border-radius: 4px;
+        font-size: 12px;
+      }
+      .badge-admin {
+        background: #e94560;
+      }
+      .badge-user {
+        background: #0f3460;
+      }
+      button {
+        padding: 10px;
+        background: #e94560;
+        color: white;
+        border: none;
+        cursor: pointer;
+        border-radius: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div
+        style="
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+        "
+      >
+        <h1>👮 Admin Control Center</h1>
+        <button onclick="logout()">Logout</button>
+      </div>
+
+      <p>Memantau aktivitas semua pengguna API.</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>API Key</th>
+            <th>Usage Hits</th>
+          </tr>
+        </thead>
+        <tbody id="userTable"></tbody>
+      </table>
+    </div>
+
+    <script>
+      const apiKey = localStorage.getItem("apiKey");
+      if (!apiKey) window.location.href = "/";
+
+      async function fetchAllUsers() {
+        const res = await fetch("/api/admin/all-users");
+        const users = await res.json();
+
+        const tableBody = document.getElementById("userTable");
+        tableBody.innerHTML = "";
+
+        users.forEach((user) => {
+          const roleBadge =
+            user.role === "admin"
+              ? '<span class="badge badge-admin">ADMIN</span>'
+              : '<span class="badge badge-user">USER</span>';
+
+          const row = `
+                    <tr>
+                        <td>${user.id}</td>
+                        <td>${user.email}</td>
+                        <td>${roleBadge}</td>
+                        <td style="font-family:monospace; color:#4dd0e1;">${
+                          user.api_key || "No Key"
+                        }</td>
+                        <td style="font-weight:bold; color: #ffd700;">${
+                          user.usage_count || 0
+                        }</td>
+                    </tr>
+                `;
+          tableBody.innerHTML += row;
+        });
+      }
+
+      function logout() {
+        localStorage.clear();
+        window.location.href = "/";
+      }
+
+      fetchAllUsers();
+    </script>
+  </body>
+</html>
